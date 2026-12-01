@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dice!</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+
+    body {
+      background: #000000;
+      color: #f3f4f6;
+      min-height: 100vh;
+      padding: 32px 16px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    .subtitle {
+      color: #9ca3af;
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+
+    .setup-box {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 190px;
+      padding: 11px 14px;
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"]::placeholder {
+      color: #6b7280;
+    }
+
+    button {
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: #374151;
+      color: #e5e7eb;
+    }
+
+    .btn-roll {
+      background: #10b981;
+      color: #052e16;
+      font-size: 1.05rem;
+      font-weight: 800;
+      padding: 13px 26px;
+    }
+
+    .players-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+      min-height: 34px;
+    }
+
+    .tag {
+      background: #1e293b;
+      color: #93c5fd;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag button {
+      background: none;
+      color: #93c5fd;
+      padding: 0;
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    .game-area {
+      background: #0b0f19;
+      border: 1px solid #1f2937;
+      border-radius: 16px;
+      padding: 26px 20px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .turn-badge {
+      display: inline-block;
+      background: #1e293b;
+      color: #fbbf24;
+      border: 1px solid #334155;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+    }
+
+    .dice-box {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 16px;
+      border-radius: 20px;
+      background: #111827;
+      border: 2px solid #3b82f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: #60a5fa;
+      box-shadow: 0 0 24px rgba(59, 130, 246, 0.25);
+    }
+
+    .dice-box.rolling {
+      animation: shake 0.35s infinite;
+    }
+
+    @keyframes shake {
+      0% { transform: rotate(-7deg); }
+      50% { transform: rotate(7deg); }
+      100% { transform: rotate(-7deg); }
+    }
+
+    .status-text {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #e5e7eb;
+      margin-bottom: 18px;
+      min-height: 26px;
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .result-box h2 {
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+
+    .result-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #1f2937;
+      border: 1px solid #374151;
+    }
+
+    .result-item.top {
+      border-color: #fbbf24;
+      background: #1e1b18;
+    }
+
+    .player-name {
+      font-weight: 700;
+      color: #f9fafb;
+    }
+
+    .dice-score {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #60a5fa;
+    }
+
+    .result-item.top .dice-score {
+      color: #fbbf24;
+    }
+
+    .empty-text {
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎲 Dice!</h1>
+    <p class="subtitle">친구들과 한 번씩 주사위를 굴려 숫자를 겨루는 미니게임</p>
+
+    <div class="setup-box">
+      <input
+        type="text"
+        id="nameInput"
+        placeholder="참여자 이름 입력"
+        maxlength="12"
+      />
+      <button class="btn-primary" id="addBtn">추가</button>
+      <button class="btn-secondary" id="presetBtn">예시 4명</button>
+      <button class="btn-secondary" id="resetBtn">초기화</button>
+    </div>
+
+    <div class="players-tags" id="playersTags"></div>
+
+    <div class="game-area">
+      <div class="turn-badge" id="turnBadge">대기 중</div>
+      <div class="dice-box" id="diceBox">-</div>
+      <div class="status-text" id="statusText">참여자를 등록하고 게임 시작을 눌러주세요.</div>
+      <div class="action-row">
+        <button class="btn-primary" id="startBtn">게임 시작</button>
+        <button class="btn-roll" id="rollBtn" disabled>주사위 굴리기</button>
+      </div>
+    </div>
+
+    <div class="result-box">
+      <h2>주사위 결과</h2>
+      <ul class="result-list" id="resultList">
+        <li class="result-item">
+          <span class="empty-text">아직 굴린 기록이 없습니다.</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const nameInput = document.getElementById("nameInput");
+    const addBtn = document.getElementById("addBtn");
+    const presetBtn = document.getElementById("presetBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const startBtn = document.getElementById("startBtn");
+    const rollBtn = document.getElementById("rollBtn");
+
+    const playersTags = document.getElementById("playersTags");
+    const turnBadge = document.getElementById("turnBadge");
+    const diceBox = document.getElementById("diceBox");
+    const statusText = document.getElementById("statusText");
+    const resultList = document.getElementById("resultList");
+
+    let players = [];
+    let currentIndex = 0;
+    let records = [];
+    let isRolling = false;
+    let isPlaying = false;
+
+    function renderPlayers() {
+      playersTags.innerHTML = "";
+      players.forEach((name, idx) => {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = name;
+
+        if (!isPlaying) {
+          const delBtn = document.createElement("button");
+          delBtn.textContent = "×";
+          delBtn.title = "삭제";
+          delBtn.onclick = () => {
+            players.splice(idx, 1);
+            renderPlayers();
+          };
+          tag.appendChild(delBtn);
+        }
+        playersTags.appendChild(tag);
+      });
+    }
+
+    function renderResults() {
+      resultList.innerHTML = "";
+      if (records.length === 0) {
+        resultList.innerHTML = `
+          <li class="result-item">
+            <span class="empty-text">아직 굴린 기록이 없습니다.</span>
+          </li>`;
+        return;
+      }
+
+      const maxScore = Math.max(...records.map((r) => r.dice));
+
+      records.forEach((item) => {
+        const li = document.createElement("li");
+        const isTop = records.length === players.length && item.dice === maxScore;
+        li.className = isTop ? "result-item top" : "result-item";
+        li.innerHTML = `
+          <span class="player-name">${item.name} ${isTop ? "👑" : ""}</span>
+          <span class="dice-score">${item.dice}</span>
+        `;
+        resultList.appendChild(li);
+      });
+    }
+
+    function addPlayer(name) {
+      const trimmed = name.trim();
+      if (!trimmed || isPlaying) return;
+      if (players.includes(trimmed)) {
+        statusText.textContent = "이미 등록된 이름입니다.";
+        return;
+      }
+      players.push(trimmed);
+      nameInput.value = "";
+      statusText.textContent = `${trimmed}님이 추가되었습니다.`;
+      renderPlayers();
+    }
+
+    addBtn.onclick = () => addPlayer(nameInput.value);
+    nameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addPlayer(nameInput.value);
+    });
+
+    presetBtn.onclick = () => {
+      if (isPlaying) return;
+      players = ["A", "B", "C", "D"];
+      statusText.textContent = "예시 참여자 4명이 등록되었습니다.";
+      renderPlayers();
+    };
+
+    resetBtn.onclick = () => {
+      players = [];
+      currentIndex = 0;
+      records = [];
+      isRolling = false;
+      isPlaying = false;
+      diceBox.textContent = "-";
+      turnBadge.textContent = "대기 중";
+      statusText.textContent = "참여자를 등록하고 게임 시작을 눌러주세요.";
+      startBtn.disabled = false;
+      rollBtn.disabled = true;
+      renderPlayers();
+      renderResults();
+    };
+
+    startBtn.onclick = () => {
+      if (players.length < 2) {
+        statusText.textContent = "2명 이상 등록해야 시작할 수 있습니다.";
+        return;
+      }
+      isPlaying = true;
+      currentIndex = 0;
+      records = [];
+      diceBox.textContent = "-";
+      startBtn.disabled = true;
+      rollBtn.disabled = false;
+      renderPlayers();
+      renderResults();
+      updateTurn();
+    };
+
+    function updateTurn() {
+      if (currentIndex >= players.length) {
+        turnBadge.textContent = "게임 종료";
+        statusText.textContent = "모두 주사위를 굴렸습니다!";
+        rollBtn.disabled = true;
+        startBtn.disabled = false;
+        isPlaying = false;
+        renderPlayers();
+        renderResults();
+        return;
+      }
+      const currentPlayer = players[currentIndex];
+      turnBadge.textContent = `${currentPlayer} 차례`;
+      statusText.textContent = `${currentPlayer}님, 주사위를 굴려주세요!`;
+    }
+
+    rollBtn.onclick = () => {
+      if (isRolling || !isPlaying) return;
+      isRolling = true;
+      rollBtn.disabled = true;
+      diceBox.classList.add("rolling");
+
+      let ticks = 0;
+      const anim = setInterval(() => {
+        diceBox.textContent = Math.floor(Math.random() * 6) + 1;
+        ticks++;
+        if (ticks >= 8) {
+          clearInterval(anim);
+          const finalDice = Math.floor(Math.random() * 6) + 1;
+          diceBox.textContent = finalDice;
+          diceBox.classList.remove("rolling");
+
+          records.push({ name: players[currentIndex], dice: finalDice });
+          currentIndex++;
+          renderResults();
+
+          isRolling = false;
+          if (currentIndex < players.length) {
+            rollBtn.disabled = false;
+          }
+          updateTurn();
+        }
+      }, 45);
+    };
+  </script>
+</body>
+</html>
